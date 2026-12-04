@@ -10,7 +10,7 @@ metadata:
     pipelinesascode.tekton.dev/on-cel-expression: event == "push" && target_branch
       == "test-main"
   labels:
-    appstudio.openshift.io/application: main-app
+    appstudio.openshift.io/application: test-main-app
     appstudio.openshift.io/component: test-main-component
     pipelines.appstudio.openshift.io/type: build
   name: test-main-component-on-push
@@ -22,7 +22,7 @@ spec:
   - name: revision
     value: '{{revision}}'
   - name: output-image
-    value: quay.io/redhat-user-workloads/mmorhun-tenant/main-component:{{revision}}
+    value: quay.io/redhat-user-workloads/mmorhun-tenant/test-main-component:{{revision}}
   - name: dockerfile
     value: Dockerfile
   - name: path-context
