@@ -611,6 +611,7 @@ spec:
         operator: in
         values:
         - "false"
+      onError: continue
       workspaces:
       - name: workspace
         workspace: workspace
