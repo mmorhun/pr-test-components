@@ -22,7 +22,7 @@ spec:
   - name: revision
     value: '{{revision}}'
   - name: output-image
-    value: quay.io/redhat-user-workloads/mmorhun-tenant/main-component:{{revision}}
+    value: quay.io/redhat-user-workloads/mmorhun-tenant/test-main-component:{{revision}}
   - name: dockerfile
     value: Dockerfile
   - name: path-context
