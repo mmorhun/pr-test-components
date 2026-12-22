@@ -1,11 +1,23 @@
-FROM registry.access.redhat.com/ubi9/go-toolset:1.22.9-1738267444
+# Minimal reproducer for Buildah /run ownership regression
+# See KFLUXSPRT-10145 / TRT-3198
+#
+# Expected: /run should be 1001:0 drwxrwxr-x after build
+# Regression: /run becomes 0:0 drwxr-xr-x with Buildah 1.46.1
 
-COPY . .
-RUN go mod download
+FROM registry.access.redhat.com/ubi9/ubi-minimal:latest
 
-RUN go build -buildvcs=false -o ./main
+# Create a non-root user (UID 1001, GID 0) — standard for OpenShift
+RUN microdnf install -y findutils && microdnf clean all
 
-ENV PORT 8081
-EXPOSE 8081
+# Set ownership and permissions on /run (and a subdirectory for comparison)
+RUN mkdir -p /run/test-subdir && \
+    chown -R 1001:0 /run && \
+    chmod -R ug+rwX /run
 
-CMD [ "./main" ]
+# Verify permissions at build time (should always pass)
+RUN echo "=== BUILD-TIME CHECK ===" && \
+    ls -la / | grep run && \
+    ls -la /run/ && \
+    stat -c "%u:%g %a %n" /run /run/test-subdir /run/lock 2>/dev/null || true
+
+USER 1001
